@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Reports | Eco Lifestyle Tracker{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-12">
+    <div class="card card-glass p-4">
+      <div class="d-flex align-items-center justify-content-between">
+        <h4 class="mb-0"><i class="bi bi-graph-up-arrow me-2"></i>Carbon Reports</h4>
+        <a class="btn btn-sm btn-outline-light" href="/carbon/"><i class="bi bi-plus-circle me-1"></i>Add Log</a>
+      </div>
+      <div class="mt-3">
+        <canvas id="reportChart" height="90"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12">
+    <div class="card card-glass p-4">
+      <h5 class="mb-3"><i class="bi bi-table me-2"></i>History</h5>
+      <div class="table-responsive">
+        <table class="table table-sm table-darkish align-middle">
+          <thead>
+            <tr>
+              <th>Date</th><th>Mode</th><th>Km</th><th>Units</th><th>Waste</th><th>Food</th><th class="text-end">CO₂</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for l in logs %}
+              <tr>
+                <td>{{ l.date }}</td>
+                <td>{{ l.get_transport_mode_display }}</td>
+                <td>{{ l.transport_km }}</td>
+                <td>{{ l.electricity_units }}</td>
+                <td>{{ l.get_waste_level_display }}</td>
+                <td>{{ l.get_food_type_display }}</td>
+                <td class="text-end fw-semibold">{{ l.co2_value }}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="7" class="text-muted">No logs yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const labels = {{ labels|safe }};
+  const values = {{ values|safe }};
+  new Chart(document.getElementById('reportChart'), {
+    type: 'bar',
+    data: { labels, datasets: [{ label: 'CO₂ (kg)', data: values }] },
+    options: { scales: { y: { beginAtZero: true } } }
+  });
+</script>
+{% endblock %}

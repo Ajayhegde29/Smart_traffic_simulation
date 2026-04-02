@@ -1,0 +1,332 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Register | Eco Lifestyle Tracker{% endblock %}
+
+{% block head %}
+<style>
+  .auth-wrapper {
+    min-height: calc(100vh - 56px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 2rem 1rem;
+  }
+  .auth-card {
+    background: rgba(11,27,51,.65);
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 24px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.4);
+    backdrop-filter: blur(16px);
+    max-width: 560px; width: 100%; overflow: hidden;
+  }
+  .auth-header {
+    background: linear-gradient(135deg, rgba(34,197,94,.2), rgba(59,130,246,.15));
+    border-bottom: 1px solid rgba(255,255,255,.08);
+    padding: 2rem 2rem 1.5rem; text-align: center;
+  }
+  .auth-logo {
+    width: 64px; height: 64px; border-radius: 20px;
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    display: inline-grid; place-items: center;
+    margin-bottom: 1rem;
+    box-shadow: 0 8px 24px rgba(34,197,94,.3);
+  }
+  .auth-logo i { font-size: 1.75rem; color: #fff; }
+  .auth-body { padding: 2rem; }
+
+  /* ---------- input group ---------- */
+  .input-wrap {
+    position: relative;
+    margin-bottom: 1.1rem;
+  }
+  .input-wrap .lbl {
+    display: block;
+    font-size: .7rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .7px;
+    color: rgba(255,255,255,.45);
+    margin-bottom: .4rem;
+  }
+  .input-wrap .field-box {
+    position: relative;
+  }
+  .input-wrap .ico {
+    position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+    color: rgba(255,255,255,.3); font-size: 1rem; z-index: 2;
+    transition: color .2s;
+  }
+  .input-wrap .auth-input {
+    display: block; width: 100%;
+    padding: .65rem .85rem .65rem 42px;
+    height: 48px;
+    font-size: .925rem; font-family: inherit;
+    color: #fff !important;
+    background: rgba(2,6,23,.4) !important;
+    border: 1.5px solid rgba(255,255,255,.1);
+    border-radius: 14px;
+    outline: none;
+    transition: border-color .25s, box-shadow .25s, background .25s;
+  }
+  .input-wrap .auth-input::placeholder { color: rgba(255,255,255,.25); }
+  .input-wrap .auth-input:hover {
+    border-color: rgba(34,197,94,.3);
+    background: rgba(2,6,23,.5) !important;
+  }
+  .input-wrap .auth-input:focus {
+    border-color: #22c55e;
+    box-shadow: 0 0 0 3px rgba(34,197,94,.14), 0 2px 8px rgba(34,197,94,.1);
+    background: rgba(2,6,23,.55) !important;
+  }
+  .input-wrap .auth-input:focus ~ .ico,
+  .input-wrap .field-box:focus-within .ico { color: #22c55e; }
+
+  /* password toggle */
+  .pw-toggle {
+    position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+    background: none; border: none; padding: 4px;
+    color: rgba(255,255,255,.3); font-size: 1rem;
+    cursor: pointer; z-index: 2; transition: color .2s;
+  }
+  .pw-toggle:hover { color: rgba(255,255,255,.6); }
+
+  /* password strength bar */
+  .pw-strength {
+    height: 3px; border-radius: 2px; margin-top: .5rem;
+    background: rgba(255,255,255,.08); overflow: hidden;
+  }
+  .pw-strength .bar {
+    height: 100%; width: 0; border-radius: 2px;
+    transition: width .3s, background .3s;
+  }
+  .pw-strength-text {
+    font-size: .7rem; margin-top: .25rem;
+    color: rgba(255,255,255,.35);
+    transition: color .2s;
+  }
+
+  /* error state */
+  .input-wrap.has-error .auth-input {
+    border-color: #ef4444 !important;
+    box-shadow: 0 0 0 2px rgba(239,68,68,.12);
+  }
+  .input-wrap.has-error .ico { color: #ef4444; }
+  .field-error {
+    display: flex; align-items: center; gap: .35rem;
+    font-size: .78rem; color: #f87171; margin-top: .4rem;
+  }
+  .field-error i { font-size: .7rem; }
+
+  /* ---------- buttons ---------- */
+  .btn-auth {
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    border: 0; height: 50px; border-radius: 14px;
+    font-weight: 600; font-size: 1rem;
+    letter-spacing: .3px;
+    transition: transform .15s, box-shadow .15s;
+  }
+  .btn-auth:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(34,197,94,.35);
+  }
+  .btn-auth:active { transform: translateY(0); }
+
+  .auth-footer { padding: 0 2rem 2rem; text-align: center; }
+
+  .pw-hint {
+    font-size: .72rem; color: rgba(255,255,255,.3); margin-top: .3rem;
+    display: flex; align-items: center; gap: .3rem;
+  }
+  .pw-hint i { font-size: .65rem; color: rgba(255,255,255,.2); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+  <div class="auth-card">
+
+    <div class="auth-header">
+      <div class="auth-logo"><i class="bi bi-person-plus"></i></div>
+      <h3 class="mb-1 text-white fw-bold">Join Eco Tracker</h3>
+      <p class="mb-0" style="color:rgba(255,255,255,.6); font-size:.9rem;">
+        Start tracking your carbon footprint today
+      </p>
+    </div>
+
+    <div class="auth-body">
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="row g-3">
+
+          <!-- First Name -->
+          <div class="col-md-6">
+            <div class="input-wrap {% if form.first_name.errors %}has-error{% endif %}">
+              <span class="lbl">First Name</span>
+              <div class="field-box">
+                {{ form.first_name }}
+                <i class="bi bi-person ico"></i>
+              </div>
+              {% for e in form.first_name.errors %}
+                <div class="field-error"><i class="bi bi-exclamation-circle-fill"></i> {{ e }}</div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <!-- Last Name -->
+          <div class="col-md-6">
+            <div class="input-wrap {% if form.last_name.errors %}has-error{% endif %}">
+              <span class="lbl">Last Name</span>
+              <div class="field-box">
+                {{ form.last_name }}
+                <i class="bi bi-person ico"></i>
+              </div>
+              {% for e in form.last_name.errors %}
+                <div class="field-error"><i class="bi bi-exclamation-circle-fill"></i> {{ e }}</div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <!-- Username -->
+          <div class="col-md-6">
+            <div class="input-wrap {% if form.username.errors %}has-error{% endif %}">
+              <span class="lbl">Username</span>
+              <div class="field-box">
+                {{ form.username }}
+                <i class="bi bi-at ico"></i>
+              </div>
+              {% for e in form.username.errors %}
+                <div class="field-error"><i class="bi bi-exclamation-circle-fill"></i> {{ e }}</div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <!-- Email -->
+          <div class="col-md-6">
+            <div class="input-wrap {% if form.email.errors %}has-error{% endif %}">
+              <span class="lbl">Email</span>
+              <div class="field-box">
+                {{ form.email }}
+                <i class="bi bi-envelope ico"></i>
+              </div>
+              {% for e in form.email.errors %}
+                <div class="field-error"><i class="bi bi-exclamation-circle-fill"></i> {{ e }}</div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <!-- Password -->
+          <div class="col-md-6">
+            <div class="input-wrap {% if form.password1.errors %}has-error{% endif %}">
+              <span class="lbl">Password</span>
+              <div class="field-box">
+                {{ form.password1 }}
+                <i class="bi bi-lock ico"></i>
+                <button type="button" class="pw-toggle" onclick="togglePw(this)" aria-label="Show password">
+                  <i class="bi bi-eye"></i>
+                </button>
+              </div>
+              <div class="pw-strength"><div class="bar" id="pwBar"></div></div>
+              <div class="pw-strength-text" id="pwText"></div>
+              {% for e in form.password1.errors %}
+                <div class="field-error"><i class="bi bi-exclamation-circle-fill"></i> {{ e }}</div>
+              {% endfor %}
+              <div class="pw-hint"><i class="bi bi-info-circle"></i> Min 8 characters, not entirely numeric</div>
+            </div>
+          </div>
+
+          <!-- Confirm Password -->
+          <div class="col-md-6">
+            <div class="input-wrap {% if form.password2.errors %}has-error{% endif %}">
+              <span class="lbl">Confirm Password</span>
+              <div class="field-box">
+                {{ form.password2 }}
+                <i class="bi bi-shield-lock ico"></i>
+                <button type="button" class="pw-toggle" onclick="togglePw(this)" aria-label="Show password">
+                  <i class="bi bi-eye"></i>
+                </button>
+              </div>
+              <div class="pw-match-text" id="pwMatch" style="font-size:.72rem; margin-top:.3rem; min-height:1rem;"></div>
+              {% for e in form.password2.errors %}
+                <div class="field-error"><i class="bi bi-exclamation-circle-fill"></i> {{ e }}</div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-auth text-white w-100 mt-3">
+          <i class="bi bi-rocket-takeoff me-2"></i>Create Account
+        </button>
+      </form>
+    </div>
+
+    <div class="auth-footer">
+      <p class="mb-0" style="color:rgba(255,255,255,.45); font-size:.875rem;">
+        Already have an account?
+        <a href="/accounts/login/" class="fw-semibold" style="color:#22c55e;">Sign In</a>
+      </p>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+/* Toggle password visibility */
+function togglePw(btn) {
+  const inp = btn.closest('.field-box').querySelector('input');
+  const ico = btn.querySelector('i');
+  if (inp.type === 'password') {
+    inp.type = 'text';
+    ico.className = 'bi bi-eye-slash';
+  } else {
+    inp.type = 'password';
+    ico.className = 'bi bi-eye';
+  }
+}
+
+/* Password strength meter */
+const pw1 = document.getElementById('id_password1');
+const bar = document.getElementById('pwBar');
+const pwText = document.getElementById('pwText');
+if (pw1 && bar) {
+  pw1.addEventListener('input', function () {
+    const v = this.value;
+    let score = 0;
+    if (v.length >= 8) score++;
+    if (v.length >= 12) score++;
+    if (/[A-Z]/.test(v) && /[a-z]/.test(v)) score++;
+    if (/\d/.test(v)) score++;
+    if (/[^A-Za-z0-9]/.test(v)) score++;
+
+    const levels = [
+      { w: '0%', bg: 'transparent', t: '', c: '' },
+      { w: '20%', bg: '#ef4444', t: 'Weak', c: '#f87171' },
+      { w: '40%', bg: '#f97316', t: 'Fair', c: '#fb923c' },
+      { w: '60%', bg: '#eab308', t: 'Good', c: '#facc15' },
+      { w: '80%', bg: '#22c55e', t: 'Strong', c: '#4ade80' },
+      { w: '100%', bg: '#22c55e', t: 'Very strong', c: '#4ade80' },
+    ];
+    const l = v.length === 0 ? levels[0] : levels[Math.min(score, 5)];
+    bar.style.width = l.w;
+    bar.style.background = l.bg;
+    pwText.textContent = l.t;
+    pwText.style.color = l.c;
+  });
+}
+
+/* Password match indicator */
+const pw2 = document.getElementById('id_password2');
+const matchEl = document.getElementById('pwMatch');
+if (pw1 && pw2 && matchEl) {
+  function checkMatch() {
+    if (!pw2.value) { matchEl.textContent = ''; return; }
+    if (pw1.value === pw2.value) {
+      matchEl.innerHTML = '<i class="bi bi-check-circle-fill" style="font-size:.7rem;"></i> Passwords match';
+      matchEl.style.color = '#4ade80';
+    } else {
+      matchEl.innerHTML = '<i class="bi bi-x-circle-fill" style="font-size:.7rem;"></i> Passwords don\'t match';
+      matchEl.style.color = '#f87171';
+    }
+  }
+  pw1.addEventListener('input', checkMatch);
+  pw2.addEventListener('input', checkMatch);
+}
+</script>
+{% endblock %}

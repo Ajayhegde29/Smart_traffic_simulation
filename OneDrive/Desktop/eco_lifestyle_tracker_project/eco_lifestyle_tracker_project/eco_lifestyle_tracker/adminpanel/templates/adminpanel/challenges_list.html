@@ -1,0 +1,46 @@
+{% extends "adminpanel/base_admin.html" %}
+{% block title %}Manage Challenges | Admin{% endblock %}
+{% block admin_content %}
+<div class="admin-card">
+  <div class="admin-card-header">
+    <h6 class="mb-0 text-white"><i class="bi bi-flag-fill me-2" style="color:#22c55e;"></i>Challenges</h6>
+    <a class="btn btn-sm btn-admin" href="/adminpanel/challenges/add/"><i class="bi bi-plus-circle me-1"></i>Add Challenge</a>
+  </div>
+  <div class="admin-card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-sm table-darkish align-middle mb-0">
+        <thead><tr><th style="padding-left:1.25rem;">Challenge</th><th class="text-center">Points</th><th class="text-center">Status</th><th class="text-end" style="padding-right:1.25rem;">Actions</th></tr></thead>
+        <tbody>
+          {% for c in items %}
+            <tr>
+              <td style="padding-left:1.25rem;">
+                <div class="fw-semibold">{{ c.title }}</div>
+                <div style="font-size:.8rem; color:rgba(255,255,255,.4);">{{ c.description|truncatechars:80 }}</div>
+              </td>
+              <td class="text-center">
+                <span class="badge" style="background:rgba(34,197,94,.12); color:#22c55e;">{{ c.points }} pts</span>
+              </td>
+              <td class="text-center">
+                {% if c.is_active %}
+                  <span class="badge" style="background:rgba(34,197,94,.15); color:#22c55e; border:1px solid rgba(34,197,94,.25);">Active</span>
+                {% else %}
+                  <span class="badge" style="background:rgba(255,255,255,.06); color:rgba(255,255,255,.4);">Inactive</span>
+                {% endif %}
+              </td>
+              <td class="text-end" style="padding-right:1.25rem;">
+                <a class="btn btn-sm btn-admin-outline me-1" href="/adminpanel/challenges/{{ c.id }}/edit/"><i class="bi bi-pencil"></i></a>
+                <form method="post" action="/adminpanel/challenges/{{ c.id }}/delete/" class="d-inline" onsubmit="return confirm('Delete this challenge?')">
+                  {% csrf_token %}
+                  <button class="btn btn-sm btn-danger-soft"><i class="bi bi-trash3"></i></button>
+                </form>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="4" class="text-center py-4" style="color:rgba(255,255,255,.4);">No challenges yet. Add your first challenge!</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

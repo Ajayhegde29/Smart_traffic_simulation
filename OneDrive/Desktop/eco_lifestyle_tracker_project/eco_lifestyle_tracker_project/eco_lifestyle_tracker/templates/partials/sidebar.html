@@ -1,0 +1,21 @@
+<aside class="sidebar p-3">
+  <div class="mb-3">
+    <div class="small text-muted">Welcome</div>
+    <div class="fw-semibold">{{ request.user.get_full_name|default:request.user.username }}</div>
+  </div>
+
+  <div class="nav flex-column gap-1">
+    <a class="nav-link side-link" href="/"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a>
+    <a class="nav-link side-link" href="/carbon/"><i class="bi bi-cloud-haze2 me-2"></i>Carbon Calculator</a>
+    <a class="nav-link side-link" href="/challenges/"><i class="bi bi-flag me-2"></i>Daily Challenges
+      {% if sidebar_today_pending and sidebar_today_pending > 0 %}
+        <span class="badge text-bg-warning ms-auto">{{ sidebar_today_pending }}</span>
+      {% endif %}
+    </a>
+    <a class="nav-link side-link" href="/tips/"><i class="bi bi-lightbulb me-2"></i>Tips & Badges</a>
+    <a class="nav-link side-link" href="/reports/"><i class="bi bi-graph-up-arrow me-2"></i>Reports</a>
+  </div>
+
+  <hr class="border-light-subtle my-3"/>
+  <div class="small text-muted">Build a greener habit.</div>
+</aside>

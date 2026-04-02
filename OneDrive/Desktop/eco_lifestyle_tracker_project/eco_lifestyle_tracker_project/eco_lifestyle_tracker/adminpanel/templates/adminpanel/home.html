@@ -1,0 +1,205 @@
+{% extends "adminpanel/base_admin.html" %}
+{% block title %}Admin Dashboard | Eco Lifestyle Tracker{% endblock %}
+{% block admin_content %}
+
+<!-- Stats Row -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div class="d-flex align-items-center gap-3">
+        <div class="stat-icon green"><i class="bi bi-people-fill"></i></div>
+        <div>
+          <div class="stat-value">{{ total_users }}</div>
+          <div class="stat-label">Total Users</div>
+          {% if new_users_week %}<div class="stat-change up"><i class="bi bi-arrow-up-short"></i>{{ new_users_week }} this week</div>{% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div class="d-flex align-items-center gap-3">
+        <div class="stat-icon blue"><i class="bi bi-journal-text"></i></div>
+        <div>
+          <div class="stat-value">{{ total_logs }}</div>
+          <div class="stat-label">Carbon Logs</div>
+          {% if logs_week %}<div class="stat-change up"><i class="bi bi-arrow-up-short"></i>{{ logs_week }} this week</div>{% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div class="d-flex align-items-center gap-3">
+        <div class="stat-icon purple"><i class="bi bi-trophy-fill"></i></div>
+        <div>
+          <div class="stat-value">{{ challenges_completed }}</div>
+          <div class="stat-label">Challenges Done</div>
+          <div class="stat-change" style="color:rgba(255,255,255,.4);">{{ active_challenges }} active</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div class="d-flex align-items-center gap-3">
+        <div class="stat-icon amber"><i class="bi bi-cloud-fill"></i></div>
+        <div>
+          <div class="stat-value">{{ avg_co2 }}</div>
+          <div class="stat-label">Avg CO2 (kg)</div>
+          <div class="stat-change" style="color:rgba(255,255,255,.4);">{{ total_tips }} active tips</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Chart + Top Users Row -->
+<div class="row g-3 mb-4">
+  <div class="col-12 col-lg-8">
+    <div class="admin-card">
+      <div class="admin-card-header">
+        <h6 class="mb-0 text-white"><i class="bi bi-graph-up me-2" style="color:#3b82f6;"></i>Activity - Last 7 Days</h6>
+      </div>
+      <div class="admin-card-body">
+        <canvas id="adminChart" height="220"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-lg-4">
+    <div class="admin-card">
+      <div class="admin-card-header">
+        <h6 class="mb-0 text-white"><i class="bi bi-star-fill me-2" style="color:#eab308;"></i>Top Green Scores</h6>
+      </div>
+      <div class="admin-card-body p-0">
+        <div class="list-group list-group-flush" style="background:transparent;">
+          {% for p in top_users %}
+          <div class="list-group-item d-flex align-items-center justify-content-between px-3 py-2" style="background:transparent; border-color:rgba(255,255,255,.06);">
+            <div class="d-flex align-items-center gap-2">
+              <span class="d-inline-flex align-items-center justify-content-center rounded-circle fw-bold"
+                    style="width:30px; height:30px; font-size:.75rem; background:rgba(34,197,94,.15); color:#22c55e; border:1px solid rgba(34,197,94,.25);">
+                {{ forloop.counter }}
+              </span>
+              <div>
+                <div class="text-white fw-semibold" style="font-size:.875rem;">{{ p.user.get_full_name|default:p.user.username }}</div>
+                <div style="font-size:.75rem; color:rgba(255,255,255,.4);">@{{ p.user.username }}</div>
+              </div>
+            </div>
+            <span class="badge" style="background:rgba(34,197,94,.15); color:#22c55e; border:1px solid rgba(34,197,94,.25);">{{ p.green_score }} pts</span>
+          </div>
+          {% empty %}
+          <div class="px-3 py-4 text-center" style="color:rgba(255,255,255,.4); font-size:.875rem;">No users yet</div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Recent Users -->
+<div class="admin-card">
+  <div class="admin-card-header">
+    <h6 class="mb-0 text-white"><i class="bi bi-people me-2" style="color:#8b5cf6;"></i>Recent Users</h6>
+    <span class="badge" style="background:rgba(139,92,246,.15); color:#a78bfa;">{{ total_users }} total</span>
+  </div>
+  <div class="admin-card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-sm table-darkish align-middle mb-0">
+        <thead>
+          <tr>
+            <th style="padding-left:1.25rem;">User</th>
+            <th>Email</th>
+            <th>Joined</th>
+            <th class="text-center">Logs</th>
+            <th class="text-center">Challenges</th>
+            <th class="text-center">Role</th>
+            <th class="text-end" style="padding-right:1.25rem;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in users %}
+            <tr>
+              <td style="padding-left:1.25rem;">
+                <a href="/adminpanel/user/{{ u.id }}/" class="text-white fw-semibold text-decoration-none">
+                  {{ u.get_full_name|default:u.username }}
+                </a>
+                <div style="font-size:.75rem; color:rgba(255,255,255,.4);">@{{ u.username }}</div>
+              </td>
+              <td style="color:rgba(255,255,255,.6);">{{ u.email|default:"—" }}</td>
+              <td style="color:rgba(255,255,255,.5); font-size:.85rem;">{{ u.date_joined|date:"d M Y" }}</td>
+              <td class="text-center">
+                <span class="badge" style="background:rgba(59,130,246,.12); color:#60a5fa;">{{ u.logs }}</span>
+              </td>
+              <td class="text-center">
+                <span class="badge" style="background:rgba(139,92,246,.12); color:#a78bfa;">{{ u.ch }}</span>
+              </td>
+              <td class="text-center">
+                {% if u.is_staff %}
+                  <span class="badge" style="background:rgba(234,179,8,.15); color:#eab308; border:1px solid rgba(234,179,8,.25);">Admin</span>
+                {% else %}
+                  <span class="badge" style="background:rgba(255,255,255,.06); color:rgba(255,255,255,.5);">User</span>
+                {% endif %}
+              </td>
+              <td class="text-end" style="padding-right:1.25rem;">
+                <a class="btn btn-sm btn-admin-outline me-1" href="/adminpanel/user/{{ u.id }}/" title="View details">
+                  <i class="bi bi-eye"></i>
+                </a>
+                <form method="post" action="/adminpanel/user/{{ u.id }}/toggle-staff/" class="d-inline">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-sm {% if u.is_staff %}btn-danger-soft{% else %}btn-admin-outline{% endif %}" title="{% if u.is_staff %}Remove admin{% else %}Make admin{% endif %}">
+                    <i class="bi {% if u.is_staff %}bi-shield-x{% else %}bi-shield-plus{% endif %}"></i>
+                  </button>
+                </form>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="7" class="text-center py-4" style="color:rgba(255,255,255,.4);">No users yet</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const ctx = document.getElementById('adminChart');
+  if (ctx) {
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: {{ chart_labels|safe }},
+        datasets: [{
+          label: 'Carbon Logs',
+          data: {{ chart_data|safe }},
+          backgroundColor: 'rgba(139,92,246,.4)',
+          borderColor: '#8b5cf6',
+          borderWidth: 2,
+          borderRadius: 8,
+          borderSkipped: false,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+        },
+        scales: {
+          x: {
+            grid: { color: 'rgba(255,255,255,.05)' },
+            ticks: { color: 'rgba(255,255,255,.4)', font: { size: 11 } }
+          },
+          y: {
+            beginAtZero: true,
+            grid: { color: 'rgba(255,255,255,.05)' },
+            ticks: { color: 'rgba(255,255,255,.4)', font: { size: 11 }, stepSize: 1 }
+          }
+        }
+      }
+    });
+  }
+</script>
+{% endblock %}

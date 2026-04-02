@@ -1,0 +1,111 @@
+{% extends "adminpanel/base_admin.html" %}
+{% block title %}{{ profile_user.username }} | Admin{% endblock %}
+{% block admin_content %}
+
+<div class="row g-3 mb-4">
+  <!-- User Info -->
+  <div class="col-12 col-lg-4">
+    <div class="admin-card">
+      <div class="admin-card-body text-center py-4">
+        <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3"
+             style="width:72px; height:72px; background:linear-gradient(135deg, rgba(139,92,246,.25), rgba(59,130,246,.2)); border:2px solid rgba(139,92,246,.3);">
+          <i class="bi bi-person-fill" style="font-size:2rem; color:#a78bfa;"></i>
+        </div>
+        <h5 class="text-white mb-0">{{ profile_user.get_full_name|default:profile_user.username }}</h5>
+        <div style="color:rgba(255,255,255,.45); font-size:.875rem;">@{{ profile_user.username }}</div>
+        <div class="mt-2">
+          {% if profile_user.is_staff %}
+            <span class="badge" style="background:rgba(234,179,8,.15); color:#eab308; border:1px solid rgba(234,179,8,.25);">Admin</span>
+          {% else %}
+            <span class="badge" style="background:rgba(255,255,255,.06); color:rgba(255,255,255,.5);">User</span>
+          {% endif %}
+        </div>
+        <hr style="border-color:rgba(255,255,255,.08);">
+        <div class="text-start px-2">
+          <div class="d-flex justify-content-between mb-2" style="font-size:.875rem;">
+            <span style="color:rgba(255,255,255,.5);"><i class="bi bi-envelope me-2"></i>Email</span>
+            <span class="text-white">{{ profile_user.email|default:"—" }}</span>
+          </div>
+          <div class="d-flex justify-content-between mb-2" style="font-size:.875rem;">
+            <span style="color:rgba(255,255,255,.5);"><i class="bi bi-calendar me-2"></i>Joined</span>
+            <span class="text-white">{{ profile_user.date_joined|date:"d M Y" }}</span>
+          </div>
+          <div class="d-flex justify-content-between mb-2" style="font-size:.875rem;">
+            <span style="color:rgba(255,255,255,.5);"><i class="bi bi-leaf me-2"></i>Green Score</span>
+            <span style="color:#22c55e; font-weight:600;">{{ profile.green_score|default:0 }}</span>
+          </div>
+          <div class="d-flex justify-content-between" style="font-size:.875rem;">
+            <span style="color:rgba(255,255,255,.5);"><i class="bi bi-clock me-2"></i>Last Login</span>
+            <span class="text-white">{{ profile_user.last_login|date:"d M Y H:i"|default:"Never" }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Carbon Logs -->
+  <div class="col-12 col-lg-8">
+    <div class="admin-card mb-3">
+      <div class="admin-card-header">
+        <h6 class="mb-0 text-white"><i class="bi bi-cloud me-2" style="color:#3b82f6;"></i>Recent Carbon Logs</h6>
+      </div>
+      <div class="admin-card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-sm table-darkish align-middle mb-0">
+            <thead><tr><th style="padding-left:1.25rem;">Date</th><th>Transport</th><th>KM</th><th>Electricity</th><th>Waste</th><th>Food</th><th>CO2</th></tr></thead>
+            <tbody>
+              {% for log in logs %}
+              <tr>
+                <td style="padding-left:1.25rem;">{{ log.date|date:"d M" }}</td>
+                <td>{{ log.get_transport_mode_display }}</td>
+                <td>{{ log.transport_km }}</td>
+                <td>{{ log.electricity_units }}</td>
+                <td>{{ log.get_waste_level_display }}</td>
+                <td>{{ log.get_food_type_display }}</td>
+                <td><span class="badge" style="background:rgba(239,68,68,.12); color:#f87171;">{{ log.co2_value|floatformat:1 }} kg</span></td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="7" class="text-center py-3" style="color:rgba(255,255,255,.4);">No logs</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Challenges -->
+    <div class="admin-card">
+      <div class="admin-card-header">
+        <h6 class="mb-0 text-white"><i class="bi bi-flag me-2" style="color:#8b5cf6;"></i>Recent Challenges</h6>
+      </div>
+      <div class="admin-card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-sm table-darkish align-middle mb-0">
+            <thead><tr><th style="padding-left:1.25rem;">Challenge</th><th>Date</th><th>Status</th></tr></thead>
+            <tbody>
+              {% for uc in challenges %}
+              <tr>
+                <td style="padding-left:1.25rem;" class="fw-semibold">{{ uc.challenge.title }}</td>
+                <td style="color:rgba(255,255,255,.5);">{{ uc.date|date:"d M" }}</td>
+                <td>
+                  {% if uc.status == "completed" %}
+                    <span class="badge" style="background:rgba(34,197,94,.15); color:#22c55e;">Completed</span>
+                  {% else %}
+                    <span class="badge" style="background:rgba(234,179,8,.15); color:#eab308;">Pending</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="3" class="text-center py-3" style="color:rgba(255,255,255,.4);">No challenges</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<a href="/adminpanel/" class="btn btn-sm btn-admin-outline"><i class="bi bi-arrow-left me-1"></i>Back to Dashboard</a>
+
+{% endblock %}

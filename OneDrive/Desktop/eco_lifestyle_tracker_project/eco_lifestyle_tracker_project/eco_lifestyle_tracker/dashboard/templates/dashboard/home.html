@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | Eco Lifestyle Tracker{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-12">
+    <div class="card card-glass p-4">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div>
+          <h3 class="mb-1">Your Eco Dashboard</h3>
+          <div class="text-muted">Track habits, reduce footprint, and earn rewards.</div>
+        </div>
+        <div class="d-flex gap-2">
+          <a class="btn btn-eco" href="/carbon/"><i class="bi bi-plus-circle me-1"></i>Add Carbon Log</a>
+          <a class="btn btn-outline-light" href="/challenges/"><i class="bi bi-flag me-1"></i>Today's Challenges</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-4">
+    <div class="card card-glass p-4 h-100">
+      <div class="kpi">
+        <div class="icon"><i class="bi bi-stars"></i></div>
+        <div>
+          <div class="text-muted small">Green Score</div>
+          <div class="display-6 fw-semibold mb-0">{{ score }}</div>
+        </div>
+      </div>
+      <div class="mt-3">
+        <div class="text-muted small">Current Badge</div>
+        {% if badge %}
+          <div class="fw-semibold"><i class="bi bi-award me-1"></i>{{ badge.name }}</div>
+          <div class="small text-muted">Unlocked at {{ badge.score_required }} points</div>
+        {% else %}
+          <div class="text-muted">No badge yet. Complete challenges to earn one.</div>
+        {% endif %}
+      </div>
+      <hr class="border-light-subtle"/>
+      <div class="kpi">
+        <div class="icon blue"><i class="bi bi-cloud-check"></i></div>
+        <div>
+          <div class="text-muted small">Average CO₂</div>
+          <div class="h3 fw-semibold mb-0">{{ avg_co2 }} kg</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-8">
+    <div class="card card-glass p-4 h-100">
+      <div class="d-flex align-items-center justify-content-between">
+        <h5 class="mb-0"><i class="bi bi-graph-up-arrow me-2"></i>Last 7 days CO₂ Trend</h5>
+        <span class="badge badge-soft">Lower is better</span>
+      </div>
+      <div class="mt-3">
+        <canvas id="co2Chart" height="90"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-6">
+    <div class="card card-glass p-4 h-100">
+      <h5 class="mb-2"><i class="bi bi-flag me-2"></i>Today's Progress</h5>
+      <div class="text-muted mb-3">Complete your eco challenges for points.</div>
+      <div class="d-flex align-items-center justify-content-between">
+        <div class="h4 mb-0">{{ completed_today }}/{{ total_today }}</div>
+        <a href="/challenges/" class="btn btn-sm btn-outline-light">Open</a>
+      </div>
+      <div class="progress mt-3" role="progressbar" aria-valuenow="{{ completed_today }}" aria-valuemin="0" aria-valuemax="{{ total_today }}">
+        {% if total_today > 0 %}
+          <div class="progress-bar" style="width: {% widthratio completed_today total_today 100 %}%"></div>
+        {% else %}
+          <div class="progress-bar" style="width: 0%"></div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-6">
+    <div class="card card-glass p-4 h-100">
+      <h5 class="mb-2"><i class="bi bi-lightbulb me-2"></i>Eco Tips</h5>
+      <div class="text-muted mb-3">Small actions create big impact.</div>
+      <ul class="list-group list-group-flush">
+        {% for t in tips %}
+          <li class="list-group-item bg-transparent text-light border-light-subtle">
+            <i class="bi bi-check2-circle text-success me-2"></i>{{ t.text }}
+          </li>
+        {% empty %}
+          <li class="text-muted">No tips found. Admin can add tips.</li>
+        {% endfor %}
+      </ul>
+      <div class="mt-3"><a href="/tips/" class="btn btn-sm btn-outline-light">View all</a></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const labels = {{ chart_labels|safe }};
+  const values = {{ chart_values|safe }};
+  const ctx = document.getElementById('co2Chart');
+  new Chart(ctx, {
+    type: 'line',
+    data: { labels: labels, datasets: [{ label: 'CO₂ (kg)', data: values, tension: .35, fill: true }] },
+    options: {
+      plugins: { legend: { display: true } },
+      scales: { y: { beginAtZero: true } }
+    }
+  });
+</script>
+{% endblock %}

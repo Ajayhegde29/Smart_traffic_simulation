@@ -1,0 +1,167 @@
+{% extends "adminpanel/base_admin.html" %}
+{% block title %}{{ title }} | Admin{% endblock %}
+
+{% block head %}
+{{ block.super }}
+<style>
+  .form-wrapper {
+    max-width: 620px;
+  }
+
+  /* ---- text / number / select inputs ---- */
+  .admin-field {
+    display: block;
+    width: 100%;
+    padding: .65rem 1rem;
+    font-size: .925rem;
+    font-family: inherit;
+    color: #fff;
+    background: rgba(2,6,23,.45);
+    border: 1.5px solid rgba(255,255,255,.1);
+    border-radius: 12px;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s, background .2s;
+  }
+  .admin-field::placeholder {
+    color: rgba(255,255,255,.28);
+  }
+  .admin-field:hover {
+    border-color: rgba(139,92,246,.35);
+    background: rgba(2,6,23,.55);
+  }
+  .admin-field:focus {
+    border-color: #8b5cf6;
+    box-shadow: 0 0 0 3px rgba(139,92,246,.18);
+    background: rgba(2,6,23,.6);
+  }
+
+  /* textarea auto-height feel */
+  textarea.admin-field {
+    resize: vertical;
+    min-height: 100px;
+    line-height: 1.55;
+  }
+
+  /* ---- checkbox toggle ---- */
+  .admin-check {
+    width: 44px !important;
+    height: 24px !important;
+    border-radius: 12px !important;
+    background-color: rgba(255,255,255,.1) !important;
+    border: 1.5px solid rgba(255,255,255,.15) !important;
+    cursor: pointer;
+    transition: background-color .2s, border-color .2s;
+    appearance: none;
+    -webkit-appearance: none;
+    position: relative;
+  }
+  .admin-check::before {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.5);
+    transition: transform .2s, background .2s;
+  }
+  .admin-check:checked {
+    background-color: rgba(139,92,246,.35) !important;
+    border-color: #8b5cf6 !important;
+  }
+  .admin-check:checked::before {
+    transform: translateX(20px);
+    background: #8b5cf6;
+  }
+  .admin-check:focus {
+    box-shadow: 0 0 0 3px rgba(139,92,246,.18) !important;
+  }
+
+  /* ---- field group ---- */
+  .field-group {
+    margin-bottom: 1.5rem;
+  }
+  .field-label {
+    display: block;
+    font-size: .75rem;
+    font-weight: 700;
+    color: rgba(255,255,255,.5);
+    text-transform: uppercase;
+    letter-spacing: .6px;
+    margin-bottom: .45rem;
+  }
+  .field-hint {
+    font-size: .75rem;
+    color: rgba(255,255,255,.3);
+    margin-top: .35rem;
+  }
+
+  /* ---- checkbox row ---- */
+  .check-row {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .75rem 1rem;
+    border-radius: 12px;
+    background: rgba(2,6,23,.25);
+    border: 1.5px solid rgba(255,255,255,.06);
+  }
+  .check-label-text {
+    font-size: .875rem;
+    color: rgba(255,255,255,.7);
+  }
+
+  /* ---- action bar ---- */
+  .form-actions {
+    display: flex;
+    gap: .75rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(255,255,255,.06);
+    margin-top: .5rem;
+  }
+</style>
+{% endblock %}
+
+{% block admin_content %}
+<div class="form-wrapper">
+  <div class="admin-card">
+    <div class="admin-card-header">
+      <h6 class="mb-0 text-white"><i class="bi bi-pencil-square me-2" style="color:#8b5cf6;"></i>{{ title }}</h6>
+    </div>
+    <div class="admin-card-body">
+      <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+          {% if field.field.widget.input_type == 'checkbox' %}
+            <div class="field-group">
+              <div class="field-label">{{ field.label }}</div>
+              <div class="check-row">
+                {{ field }}
+                <span class="check-label-text">Enable this item</span>
+              </div>
+              {% for e in field.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+            </div>
+          {% else %}
+            <div class="field-group">
+              <label class="field-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% if field.help_text %}<div class="field-hint">{{ field.help_text }}</div>{% endif %}
+              {% for e in field.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+            </div>
+          {% endif %}
+        {% endfor %}
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-admin px-4">
+            <i class="bi bi-check-lg me-1"></i>Save
+          </button>
+          <a class="btn btn-admin-outline" href="javascript:history.back()">
+            <i class="bi bi-x-lg me-1"></i>Cancel
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

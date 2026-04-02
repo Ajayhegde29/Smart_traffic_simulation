@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Login | Eco Lifestyle Tracker{% endblock %}
+
+{% block head %}
+<style>
+  .auth-wrapper {
+    min-height: calc(100vh - 56px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+  }
+  .auth-card {
+    background: rgba(11,27,51,.65);
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 24px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.4);
+    backdrop-filter: blur(16px);
+    max-width: 440px;
+    width: 100%;
+    overflow: hidden;
+  }
+  .auth-header {
+    background: linear-gradient(135deg, rgba(34,197,94,.2), rgba(59,130,246,.15));
+    border-bottom: 1px solid rgba(255,255,255,.08);
+    padding: 2rem 2rem 1.5rem;
+    text-align: center;
+  }
+  .auth-logo {
+    width: 64px; height: 64px; border-radius: 20px;
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    display: inline-grid; place-items: center;
+    margin-bottom: 1rem;
+    box-shadow: 0 8px 24px rgba(34,197,94,.3);
+  }
+  .auth-logo i { font-size: 1.75rem; color: #fff; }
+  .auth-body { padding: 2rem; }
+
+  /* ---------- input group ---------- */
+  .input-wrap {
+    position: relative;
+    margin-bottom: 1.25rem;
+  }
+  .input-wrap .lbl {
+    display: block;
+    font-size: .7rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .7px;
+    color: rgba(255,255,255,.45);
+    margin-bottom: .4rem;
+  }
+  .input-wrap .field-box {
+    position: relative;
+  }
+  .input-wrap .ico {
+    position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+    color: rgba(255,255,255,.3); font-size: 1rem; z-index: 2;
+    transition: color .2s;
+  }
+  .input-wrap .auth-input {
+    display: block; width: 100%;
+    padding: .7rem .85rem .7rem 42px;
+    height: 50px;
+    font-size: .95rem; font-family: inherit;
+    color: #fff !important;
+    background: rgba(2,6,23,.4) !important;
+    border: 1.5px solid rgba(255,255,255,.1);
+    border-radius: 14px;
+    outline: none;
+    transition: border-color .25s, box-shadow .25s, background .25s;
+  }
+  .input-wrap .auth-input::placeholder { color: rgba(255,255,255,.25); }
+  .input-wrap .auth-input:hover {
+    border-color: rgba(34,197,94,.3);
+    background: rgba(2,6,23,.5) !important;
+  }
+  .input-wrap .auth-input:focus {
+    border-color: #22c55e;
+    box-shadow: 0 0 0 3px rgba(34,197,94,.14), 0 2px 8px rgba(34,197,94,.1);
+    background: rgba(2,6,23,.55) !important;
+  }
+  .input-wrap .auth-input:focus ~ .ico,
+  .input-wrap .field-box:focus-within .ico { color: #22c55e; }
+
+  /* password toggle */
+  .pw-toggle {
+    position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+    background: none; border: none; padding: 4px;
+    color: rgba(255,255,255,.3); font-size: 1rem;
+    cursor: pointer; z-index: 2;
+    transition: color .2s;
+  }
+  .pw-toggle:hover { color: rgba(255,255,255,.6); }
+
+  /* error state */
+  .input-wrap.has-error .auth-input {
+    border-color: #ef4444 !important;
+    box-shadow: 0 0 0 2px rgba(239,68,68,.12);
+  }
+  .input-wrap.has-error .ico { color: #ef4444; }
+  .field-error {
+    display: flex; align-items: center; gap: .35rem;
+    font-size: .78rem; color: #f87171; margin-top: .4rem;
+  }
+  .field-error i { font-size: .7rem; }
+
+  /* ---------- buttons ---------- */
+  .btn-auth {
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    border: 0; height: 50px; border-radius: 14px;
+    font-weight: 600; font-size: 1rem;
+    letter-spacing: .3px;
+    transition: transform .15s, box-shadow .15s;
+  }
+  .btn-auth:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(34,197,94,.35);
+  }
+  .btn-auth:active { transform: translateY(0); }
+
+  .auth-footer { padding: 0 2rem 2rem; text-align: center; }
+  .auth-divider {
+    display: flex; align-items: center; gap: .75rem;
+    margin: 1.25rem 0; color: rgba(255,255,255,.25); font-size: .8rem;
+  }
+  .auth-divider::before, .auth-divider::after {
+    content: ''; flex: 1; height: 1px; background: rgba(255,255,255,.08);
+  }
+  .eco-features {
+    display: flex; justify-content: center; gap: 2rem; margin-top: .75rem;
+  }
+  .eco-features .feat {
+    display: flex; align-items: center; gap: .4rem;
+    color: rgba(255,255,255,.4); font-size: .75rem;
+  }
+  .eco-features .feat i { color: #22c55e; font-size: .85rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+  <div class="auth-card">
+
+    <div class="auth-header">
+      <div class="auth-logo"><i class="bi bi-leaf"></i></div>
+      <h3 class="mb-1 text-white fw-bold">Welcome Back</h3>
+      <p class="mb-0" style="color:rgba(255,255,255,.6); font-size:.9rem;">
+        Sign in to continue your eco journey
+      </p>
+    </div>
+
+    <div class="auth-body">
+      {% if form.non_field_errors %}
+        <div class="alert py-2 rounded-3 mb-3" style="background:rgba(239,68,68,.12); border:1px solid rgba(239,68,68,.25); color:#fca5a5; font-size:.85rem;">
+          <i class="bi bi-exclamation-triangle-fill me-2" style="color:#f87171;"></i>{{ form.non_field_errors.0 }}
+        </div>
+      {% endif %}
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+
+        <!-- Username -->
+        <div class="input-wrap {% if form.username.errors %}has-error{% endif %}">
+          <span class="lbl">Username</span>
+          <div class="field-box">
+            {{ form.username }}
+            <i class="bi bi-person ico"></i>
+          </div>
+          {% for e in form.username.errors %}
+            <div class="field-error"><i class="bi bi-exclamation-circle-fill"></i> {{ e }}</div>
+          {% endfor %}
+        </div>
+
+        <!-- Password -->
+        <div class="input-wrap {% if form.password.errors %}has-error{% endif %}">
+          <span class="lbl">Password</span>
+          <div class="field-box">
+            {{ form.password }}
+            <i class="bi bi-lock ico"></i>
+            <button type="button" class="pw-toggle" onclick="togglePw(this)" aria-label="Show password">
+              <i class="bi bi-eye"></i>
+            </button>
+          </div>
+          {% for e in form.password.errors %}
+            <div class="field-error"><i class="bi bi-exclamation-circle-fill"></i> {{ e }}</div>
+          {% endfor %}
+        </div>
+
+        <button type="submit" class="btn btn-auth text-white w-100">
+          <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+        </button>
+      </form>
+    </div>
+
+    <div class="auth-footer">
+      <div class="auth-divider">New here?</div>
+      <a href="/accounts/register/" class="btn btn-outline-light w-100"
+         style="border-radius:14px; height:46px; line-height:32px; border-color:rgba(255,255,255,.12); font-weight:500;">
+        <i class="bi bi-person-plus me-2"></i>Create an Account
+      </a>
+      <div class="eco-features mt-3">
+        <span class="feat"><i class="bi bi-graph-down-arrow"></i> Track CO2</span>
+        <span class="feat"><i class="bi bi-trophy"></i> Earn Badges</span>
+        <span class="feat"><i class="bi bi-lightning"></i> Challenges</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function togglePw(btn) {
+  const box = btn.closest('.field-box');
+  const inp = box.querySelector('input');
+  const ico = btn.querySelector('i');
+  if (inp.type === 'password') {
+    inp.type = 'text';
+    ico.className = 'bi bi-eye-slash';
+  } else {
+    inp.type = 'password';
+    ico.className = 'bi bi-eye';
+  }
+}
+</script>
+{% endblock %}

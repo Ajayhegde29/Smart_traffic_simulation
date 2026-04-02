@@ -1,0 +1,38 @@
+{% extends "adminpanel/base_admin.html" %}
+{% block title %}Manage Badges | Admin{% endblock %}
+{% block admin_content %}
+<div class="admin-card">
+  <div class="admin-card-header">
+    <h6 class="mb-0 text-white"><i class="bi bi-award-fill me-2" style="color:#eab308;"></i>Badges</h6>
+    <a class="btn btn-sm btn-admin" href="/adminpanel/badges/add/"><i class="bi bi-plus-circle me-1"></i>Add Badge</a>
+  </div>
+  <div class="admin-card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-sm table-darkish align-middle mb-0">
+        <thead><tr><th style="padding-left:1.25rem;">Badge Name</th><th class="text-center">Score Required</th><th class="text-end" style="padding-right:1.25rem;">Actions</th></tr></thead>
+        <tbody>
+          {% for b in badges %}
+            <tr>
+              <td style="padding-left:1.25rem;" class="fw-semibold">
+                <i class="bi bi-award me-2" style="color:#eab308;"></i>{{ b.name }}
+              </td>
+              <td class="text-center">
+                <span class="badge" style="background:rgba(234,179,8,.12); color:#eab308;">{{ b.score_required }} pts</span>
+              </td>
+              <td class="text-end" style="padding-right:1.25rem;">
+                <a class="btn btn-sm btn-admin-outline me-1" href="/adminpanel/badges/{{ b.id }}/edit/"><i class="bi bi-pencil"></i></a>
+                <form method="post" action="/adminpanel/badges/{{ b.id }}/delete/" class="d-inline" onsubmit="return confirm('Delete this badge?')">
+                  {% csrf_token %}
+                  <button class="btn btn-sm btn-danger-soft"><i class="bi bi-trash3"></i></button>
+                </form>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="3" class="text-center py-4" style="color:rgba(255,255,255,.4);">No badges yet. Add your first badge!</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
